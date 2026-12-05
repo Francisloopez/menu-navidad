@@ -31,8 +31,8 @@ header p{margin:4px 0;color:var(--muted)}
 h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--green);margin:0 0 10px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 label.campo{display:block;font-weight:700;margin-bottom:6px}
-input[type=text]{width:100%;padding:12px 14px;font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--ivory)}
-input[type=text]:focus{outline:3px solid var(--green-soft);border-color:var(--green)}
+input[type=text],select{width:100%;padding:12px 14px;font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--ivory);color:var(--ink)}
+input[type=text]:focus,select:focus{outline:3px solid var(--green-soft);border-color:var(--green)}
 fieldset{border:0;padding:0;margin:0}
 .opcion{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--ivory);transition:border-color .15s,background .15s}
 .opcion:hover{border-color:var(--green)}
@@ -52,6 +52,13 @@ button.enviar:disabled{opacity:.6;cursor:wait}
 .barra .pista{grid-column:1/-1;height:8px;background:var(--snow);border-radius:99px;overflow:hidden}
 .barra .relleno{height:100%;background:var(--green);border-radius:99px;transition:width .4s}
 .barra .num{font-weight:700;color:var(--green)}
+.grafico{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.donut{width:130px;height:130px;flex:none}
+.donut text{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:8px;fill:var(--green)}
+.leyenda{list-style:none;margin:0;padding:0;flex:1;min-width:200px}
+.leyenda li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:start;margin-bottom:6px;font-size:.93rem}
+.leyenda i{width:12px;height:12px;border-radius:50%;margin-top:5px}
+.leyenda b{color:var(--green)}
 .voto{border-top:1px solid var(--line);padding:12px 0}
 .voto:first-child{border-top:0}
 .voto .quien{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -75,7 +82,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
   <form id="form" class="card" novalidate>
     <h2>Tu elección</h2>
     <label class="campo" for="nombre">Tu nombre</label>
-    <input id="nombre" type="text" maxlength="40" autocomplete="given-name" placeholder="Escribe tu nombre" required>
+    <select id="nombre" required><option value="">Elige tu nombre</option></select>
     <div id="aviso-nombre" class="aviso hidden"></div>
     <div id="opciones"></div>
     <div id="mensaje" class="aviso hidden" role="status"></div>
@@ -85,6 +92,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
   <section class="card resumen" aria-labelledby="t-resumen">
     <h2 id="t-resumen">Resumen de votaciones</h2>
     <p id="total" class="total">Cargando…</p>
+    <p id="pendientes" class="total"></p>
     <div id="totales"></div>
     <h3>Votos individuales</h3>
     <div id="individuales"></div>
@@ -123,7 +131,20 @@ const configurado = !SUPABASE_URL.includes("TU-PROYECTO");
 const db = configurado ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 let votoActual = null; // voto existente del nombre escrito
 
-function normaliza(n){ return n.trim().replace(/\s+/g," ").toLowerCase(); }
+const PERSONAS = ["Silvia","Francis","Antonio","Cris","Raúl","Alfredo","Félix","Ana","Celia","Campa","Monica","Jose","Marian"];
+const COLORES = ["#1F4D3A","#B3262E","#B8913A","#6FA287","#D98C8F"];
+function normaliza(n){ return n.trim().replace(/\s+/g," ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function pintaSelect(votantes){
+  const sel = $("nombre"), actual = sel.value;
+  sel.innerHTML = "";
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Elige tu nombre"; sel.appendChild(o0);
+  PERSONAS.forEach(p => {
+    const o = document.createElement("option"); o.value = p;
+    o.textContent = (votantes.has(normaliza(p)) ? "✓ " : "") + p; sel.appendChild(o);
+  });
+  sel.value = actual;
+}
+function limpiaSeleccion(){ document.querySelectorAll("#opciones input:checked").forEach(i => i.checked = false); }
 function mostrar(el, texto, tipo){ el.textContent = texto; el.className = "aviso " + (tipo||""); }
 function ocultar(el){ el.className = "aviso hidden"; }
 
@@ -157,9 +178,9 @@ function marcaSeleccion(v){
 }
 
 /* ---- Detectar si el nombre ya votó ---- */
-let timer;
-$("nombre").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(buscaVoto, 400); });
+$("nombre").addEventListener("change", buscaVoto);
 async function buscaVoto(){
+  if (votoActual) limpiaSeleccion();
   votoActual = null;
   const key = normaliza($("nombre").value);
   ocultar($("aviso-nombre")); $("btn").textContent = "Enviar mi voto";
@@ -178,7 +199,7 @@ $("form").addEventListener("submit", async ev => {
   const msg = $("mensaje"); ocultar(msg);
   if (!db) return mostrar(msg, "Falta configurar Supabase en index.html (ver README).", "err");
   const nombre = $("nombre").value.trim().replace(/\s+/g," ");
-  if (!nombre) return mostrar(msg, "Escribe tu nombre.", "err");
+  if (!nombre) return mostrar(msg, "Elige tu nombre.", "err");
   const s = leeSeleccion();
   const falta = MENU.find(c => !s[c.id]);
   if (falta) return mostrar(msg, "Falta elegir: " + falta.titulo.toLowerCase() + ".", "err");
@@ -214,18 +235,42 @@ async function cargaResumen(){
   $("total").textContent = n === 0 ? "Todavía no ha votado nadie." :
     `${n} ${n===1?"voto":"votos"}` + (mod ? ` · ${mod} modificado${mod===1?"":"s"}` : "");
 
+  const votantes = new Set(data.map(v => v.nombre_key));
+  pintaSelect(votantes);
+  const faltan = PERSONAS.filter(p => !votantes.has(normaliza(p)));
+  $("pendientes").textContent = faltan.length ? `Faltan por votar (${faltan.length}): ${faltan.join(", ")}` : "Han votado todos.";
+
   const cont = $("totales"); cont.innerHTML = "";
+  const NS = "http://www.w3.org/2000/svg";
   MENU.forEach(c => {
     const h = document.createElement("h3"); h.textContent = c.titulo; cont.appendChild(h);
-    c.opciones.forEach(o => {
+    const g = document.createElement("div"); g.className = "grafico";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 42 42"); svg.setAttribute("class", "donut");
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Gráfico de " + c.titulo);
+    const anillo = (color, dash, off) => {
+      const k = document.createElementNS(NS, "circle");
+      k.setAttribute("cx", 21); k.setAttribute("cy", 21); k.setAttribute("r", 15.9155);
+      k.setAttribute("fill", "none"); k.setAttribute("stroke", color); k.setAttribute("stroke-width", 6);
+      if (dash) { k.setAttribute("stroke-dasharray", dash); k.setAttribute("stroke-dashoffset", off); }
+      svg.appendChild(k);
+    };
+    anillo("#F1F6F1");
+    let acum = 0;
+    const ley = document.createElement("ul"); ley.className = "leyenda";
+    c.opciones.forEach((o, i) => {
       const cuenta = data.filter(v => v[c.id] === o.id).length;
-      const b = document.createElement("div"); b.className = "barra";
-      const a = document.createElement("span"); a.textContent = o.t;
-      const m = document.createElement("span"); m.className = "num"; m.textContent = cuenta;
-      const p = document.createElement("div"); p.className = "pista";
-      const r = document.createElement("div"); r.className = "relleno"; r.style.width = n ? (cuenta/n*100)+"%" : "0";
-      p.appendChild(r); b.append(a, m, p); cont.appendChild(b);
+      if (cuenta){ const pct = cuenta / n * 100; anillo(COLORES[i % COLORES.length], pct + " " + (100 - pct), 25 - acum); acum += pct; }
+      const li = document.createElement("li");
+      const pt = document.createElement("i"); pt.style.background = COLORES[i % COLORES.length];
+      const tx = document.createElement("span"); tx.textContent = o.t;
+      const nm = document.createElement("b"); nm.textContent = cuenta;
+      li.append(pt, tx, nm); ley.appendChild(li);
     });
+    const centro = document.createElementNS(NS, "text");
+    centro.setAttribute("x", 21); centro.setAttribute("y", 24); centro.setAttribute("text-anchor", "middle");
+    centro.textContent = n; svg.appendChild(centro);
+    g.append(svg, ley); cont.appendChild(g);
   });
 
   const ind = $("individuales"); ind.innerHTML = "";
@@ -254,6 +299,7 @@ async function cargaResumen(){
 })();
 
 pintaFormulario();
+pintaSelect(new Set());
 cargaResumen();
 setInterval(cargaResumen, 30000);
 </script>
