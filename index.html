@@ -53,12 +53,26 @@ button.enviar:disabled{opacity:.6;cursor:wait}
 .barra .relleno{height:100%;background:var(--green);border-radius:99px;transition:width .4s}
 .barra .num{font-weight:700;color:var(--green)}
 .grafico{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.donut{width:130px;height:130px;flex:none}
+.donut{width:84px;height:84px;flex:none}
 .donut text{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:8px;fill:var(--green)}
 .leyenda{list-style:none;margin:0;padding:0;flex:1;min-width:200px}
 .leyenda li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:start;margin-bottom:6px;font-size:.93rem}
 .leyenda i{width:12px;height:12px;border-radius:50%;margin-top:5px}
 .leyenda b{color:var(--green)}
+.fila{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cat{font-size:.82rem;color:var(--muted);margin:0}
+.ganador{display:flex;gap:8px;align-items:center;margin-top:4px}
+.ico{width:40px;height:40px;flex:none;border-radius:10px;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center}
+.ico svg{width:24px;height:24px}
+.gnom{font-weight:700;font-size:.95rem;line-height:1.25;margin:0}
+.gsub{font-size:.82rem;color:var(--muted);margin:0}
+details summary{cursor:pointer;font-size:.85rem;color:var(--green);margin-top:6px}
+details .leyenda{margin-top:8px}
+.ficha-fila{border-top:1px solid var(--line);padding:8px 0}
+.ficha-fila p{margin:0}
+.ficha-fila .q{font-size:.8rem;color:var(--muted)}
+.ficha-fila .a{display:flex;gap:8px;align-items:center;font-size:.95rem}
+.ficha-fila svg{width:20px;height:20px;flex:none;color:var(--green)}
 .voto{border-top:1px solid var(--line);padding:12px 0}
 .voto:first-child{border-top:0}
 .voto .quien{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -95,7 +109,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
     <p id="pendientes" class="total"></p>
     <div id="totales"></div>
     <h3>Votos individuales</h3>
-    <div id="individuales"></div>
+    <select id="verPersona" aria-label="Elige una persona"></select>
+    <div id="ficha"></div>
   </section>
   <footer>Feliz Navidad 🎄</footer>
 </main>
@@ -132,6 +147,8 @@ const db = configurado ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : nul
 let votoActual = null; // voto existente del nombre escrito
 
 const PERSONAS = ["Silvia","Francis","Antonio","Cris","Raúl","Alfredo","Félix","Ana","Celia","Campa","Monica","Jose","Marian"];
+const ICONOS = {"e1a": "<path d=\"M3 18v-8l17-5v13z\"/><path d=\"M3 10h17\"/><circle cx=\"9\" cy=\"14.5\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/>", "e1b": "<path d=\"M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z\"/><path d=\"M4 10h16\"/><path d=\"M8 6c1-1.5 3-1.5 4 0s3 1.5 4 0\"/>", "e2a": "<path d=\"M3 13h18a9 7 0 0 1-18 0z\"/><path d=\"M6 13c-1-3 1-5 3-4 1-3 5-3 6 0 3-1 5 1 3 4\"/><path d=\"M12 9v4\"/>", "e2b": "<path d=\"M3 13h18a9 7 0 0 1-18 0z\"/><circle cx=\"8\" cy=\"10\" r=\"1.6\"/><circle cx=\"12\" cy=\"8.5\" r=\"1.6\"/><circle cx=\"16\" cy=\"10\" r=\"1.6\"/>", "e3a": "<path d=\"M5 11c2-5 9-6 13-2 2 2 2 5 0 7\"/><path d=\"M9 7l1 6\"/><path d=\"M13 7l1 6\"/><path d=\"M18 16l3 2\"/><path d=\"M18 16l1 4\"/><path d=\"M18 16l-2 3\"/><circle cx=\"6.5\" cy=\"9.5\" r=\".7\"/>", "e3b": "<ellipse cx=\"8.5\" cy=\"12\" rx=\"4\" ry=\"6.5\" transform=\"rotate(20 8.5 12)\"/><ellipse cx=\"16\" cy=\"13\" rx=\"3.5\" ry=\"6\" transform=\"rotate(-18 16 13)\"/>", "e3c": "<circle cx=\"10\" cy=\"12\" r=\"7\"/><circle cx=\"10\" cy=\"12\" r=\"2.5\"/><path d=\"M17 12h5\"/>", "sa": "<path d=\"M5 8c3-4 11-4 14 0 2 3 1 8-3 10-4 2-11 0-12-4-1-2-1-4 1-6z\"/><circle cx=\"14\" cy=\"12\" r=\"2\"/>", "sb": "<path d=\"M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z\"/><path d=\"M2 11h20\"/><path d=\"M12 8V6\"/><path d=\"M9 6c1-2 5-2 6 0\"/>", "sc": "<path d=\"M3 12c4-6 11-6 14 0-3 6-10 6-14 0z\"/><path d=\"M17 12l4-4v8z\"/><circle cx=\"8\" cy=\"11\" r=\".7\"/>", "sd": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M8.5 6.5l9 9\"/><path d=\"M6.5 10.5l7 7\"/><path d=\"M10.5 6.5l7 7\"/>", "se": "<path d=\"M3 10c0-4 5-6 9-4 3 2 3 6 0 8-3 2-9 1-9-4z\"/><path d=\"M7 9c1 2 3 2 4 1\"/><path d=\"M11 13l7 6\"/><circle cx=\"19\" cy=\"18.5\" r=\"1.3\"/><circle cx=\"20.5\" cy=\"21\" r=\"1.3\"/>"};
+function iconoSVG(id){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONOS[id]||"") + '</svg>'; }
 const COLORES = ["#1F4D3A","#B3262E","#B8913A","#6FA287","#D98C8F"];
 function normaliza(n){ return n.trim().replace(/\s+/g," ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 function pintaSelect(votantes){
@@ -227,24 +244,34 @@ $("form").addEventListener("submit", async ev => {
 });
 
 /* ---- Resumen ---- */
+let datosActuales = [];
 async function cargaResumen(){
   if (!db){ $("total").textContent = "Configura Supabase para ver los votos."; return; }
   const { data, error } = await db.from("votos").select("*").order("created_at");
   if (error){ $("total").textContent = "No se pudieron cargar los votos."; return; }
-  const n = data.length, mod = data.filter(v => v.modificado).length;
+  datosActuales = data;
+  const n = data.length, mods = data.filter(v => v.modificado).length;
   $("total").textContent = n === 0 ? "Todavía no ha votado nadie." :
-    `${n} ${n===1?"voto":"votos"}` + (mod ? ` · ${mod} modificado${mod===1?"":"s"}` : "");
+    `${n} ${n===1?"voto":"votos"}` + (mods ? ` · ${mods} ${mods===1?"modificado":"modificados"}` : "");
 
   const votantes = new Set(data.map(v => v.nombre_key));
   pintaSelect(votantes);
   const faltan = PERSONAS.filter(p => !votantes.has(normaliza(p)));
   $("pendientes").textContent = faltan.length ? `Faltan por votar (${faltan.length}): ${faltan.join(", ")}` : "Han votado todos.";
 
+  pintaGraficos(data, n);
+  pintaIndividuales(data);
+}
+
+function pintaGraficos(data, n){
   const cont = $("totales"); cont.innerHTML = "";
   const NS = "http://www.w3.org/2000/svg";
   MENU.forEach(c => {
-    const h = document.createElement("h3"); h.textContent = c.titulo; cont.appendChild(h);
-    const g = document.createElement("div"); g.className = "grafico";
+    const cuentas = c.opciones.map(o => data.filter(v => v[c.id] === o.id).length);
+    const max = Math.max(...cuentas);
+    const ganadores = max > 0 ? c.opciones.filter((o, i) => cuentas[i] === max) : [];
+
+    const fila = document.createElement("div"); fila.className = "fila";
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 42 42"); svg.setAttribute("class", "donut");
     svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Gráfico de " + c.titulo);
@@ -259,31 +286,67 @@ async function cargaResumen(){
     let acum = 0;
     const ley = document.createElement("ul"); ley.className = "leyenda";
     c.opciones.forEach((o, i) => {
-      const cuenta = data.filter(v => v[c.id] === o.id).length;
-      if (cuenta){ const pct = cuenta / n * 100; anillo(COLORES[i % COLORES.length], pct + " " + (100 - pct), 25 - acum); acum += pct; }
+      if (cuentas[i]){ const pct = cuentas[i] / n * 100; anillo(COLORES[i % COLORES.length], pct + " " + (100 - pct), 25 - acum); acum += pct; }
       const li = document.createElement("li");
       const pt = document.createElement("i"); pt.style.background = COLORES[i % COLORES.length];
       const tx = document.createElement("span"); tx.textContent = o.t;
-      const nm = document.createElement("b"); nm.textContent = cuenta;
+      const nm = document.createElement("b"); nm.textContent = cuentas[i];
       li.append(pt, tx, nm); ley.appendChild(li);
     });
     const centro = document.createElementNS(NS, "text");
-    centro.setAttribute("x", 21); centro.setAttribute("y", 24); centro.setAttribute("text-anchor", "middle");
-    centro.textContent = n; svg.appendChild(centro);
-    g.append(svg, ley); cont.appendChild(g);
-  });
+    centro.setAttribute("x", 21); centro.setAttribute("y", 23.5); centro.setAttribute("text-anchor", "middle");
+    centro.textContent = n ? Math.round(max / n * 100) + "%" : "0"; svg.appendChild(centro);
 
-  const ind = $("individuales"); ind.innerHTML = "";
-  data.forEach(v => {
-    const d = document.createElement("div"); d.className = "voto";
-    const q = document.createElement("div"); q.className = "quien";
-    const nm = document.createElement("span"); nm.textContent = v.nombre; q.appendChild(nm);
-    if (v.modificado){ const e = document.createElement("span"); e.className = "etiqueta"; e.textContent = "Voto modificado"; q.appendChild(e); }
-    const ul = document.createElement("ul");
-    ["e1","e2","e3","segundo"].forEach(k => { const li = document.createElement("li"); li.textContent = TEXTO[v[k]] || v[k]; ul.appendChild(li); });
-    d.append(q, ul); ind.appendChild(d);
+    const der = document.createElement("div");
+    const cat = document.createElement("p"); cat.className = "cat"; cat.textContent = c.titulo; der.appendChild(cat);
+    const g = document.createElement("div"); g.className = "ganador";
+    if (ganadores.length){
+      ganadores.slice(0, 3).forEach(o => { const t = document.createElement("div"); t.className = "ico"; t.innerHTML = iconoSVG(o.id); g.appendChild(t); });
+      const tx = document.createElement("div"); tx.style.minWidth = 0;
+      const nom = document.createElement("p"); nom.className = "gnom";
+      nom.textContent = (ganadores.length > 1 ? "Empate: " : "") + ganadores.map(o => o.t).join(" / ");
+      const sub = document.createElement("p"); sub.className = "gsub";
+      sub.textContent = `${max} de ${n} ${n===1?"voto":"votos"}`;
+      tx.append(nom, sub); g.appendChild(tx);
+    } else {
+      const sub = document.createElement("p"); sub.className = "gsub"; sub.textContent = "Sin votos todavía"; g.appendChild(sub);
+    }
+    der.appendChild(g);
+    const det = document.createElement("details");
+    const sm = document.createElement("summary"); sm.textContent = "Ver todas las opciones";
+    det.append(sm, ley); der.appendChild(det);
+    fila.append(svg, der); cont.appendChild(fila);
   });
 }
+
+function pintaIndividuales(data){
+  const sel = $("verPersona"), actual = sel.value;
+  sel.innerHTML = "";
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = data.length ? "Elige una persona" : "Aún no hay votos"; sel.appendChild(o0);
+  [...data].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).forEach(v => {
+    const o = document.createElement("option"); o.value = v.nombre_key;
+    o.textContent = v.nombre + (v.modificado ? " · voto modificado" : ""); sel.appendChild(o);
+  });
+  sel.value = actual;
+  muestraFicha();
+}
+function muestraFicha(){
+  const f = $("ficha"); f.innerHTML = "";
+  const v = datosActuales.find(x => x.nombre_key === $("verPersona").value);
+  if (!v) return;
+  const cab = document.createElement("div"); cab.className = "quien"; cab.style.margin = "12px 0 6px";
+  const nm = document.createElement("span"); nm.textContent = v.nombre; cab.appendChild(nm);
+  if (v.modificado){ const e = document.createElement("span"); e.className = "etiqueta"; e.textContent = "Voto modificado"; cab.appendChild(e); }
+  f.appendChild(cab);
+  MENU.forEach(c => {
+    const r = document.createElement("div"); r.className = "ficha-fila";
+    const q = document.createElement("p"); q.className = "q"; q.textContent = c.titulo;
+    const a = document.createElement("p"); a.className = "a"; a.innerHTML = iconoSVG(v[c.id]);
+    const t = document.createElement("span"); t.textContent = TEXTO[v[c.id]] || v[c.id]; a.appendChild(t);
+    r.append(q, a); f.appendChild(r);
+  });
+}
+$("verPersona").addEventListener("change", muestraFicha);
 
 /* ---- Nieve suave ---- */
 (function(){
