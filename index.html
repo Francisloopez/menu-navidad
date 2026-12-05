@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menú de Navidad 2026 · Votación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --ivory:#FBF7EE; --snow:#F1F6F1; --green:#1F4D3A; --green-soft:#DCEBDD;
+  --red:#B3262E; --gold:#B8913A; --gold-soft:#F3E8C8; --ink:#2A2A26; --muted:#6B6B62; --line:#E6DFCB;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--ivory);line-height:1.5;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#nieve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.copo{position:absolute;top:-20px;color:#fff;text-shadow:0 0 3px rgba(31,77,58,.35);animation:caer linear infinite;opacity:.9}
+@keyframes caer{to{transform:translateY(110vh) translateX(30px)}}
+@media (prefers-reduced-motion:reduce){#nieve{display:none}}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;padding:28px 18px;margin-bottom:22px;background:#fff;border:2px solid var(--gold);border-radius:18px;
+  box-shadow:0 0 0 6px var(--ivory),0 0 0 7px var(--gold-soft)}
+header .rest{color:var(--green);font-weight:700}
+h1{font-family:'Cormorant Garamond',serif;font-size:2.3rem;line-height:1.1;margin:6px 0 8px;color:var(--gold)}
+header p{margin:4px 0;color:var(--muted)}
+.precio{display:inline-block;margin-top:10px;padding:4px 16px;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700}
+h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--green);margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+label.campo{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;padding:12px 14px;font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--ivory)}
+input[type=text]:focus{outline:3px solid var(--green-soft);border-color:var(--green)}
+fieldset{border:0;padding:0;margin:0}
+.opcion{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--ivory);transition:border-color .15s,background .15s}
+.opcion:hover{border-color:var(--green)}
+.opcion input{margin-top:4px;accent-color:var(--red);width:18px;height:18px;flex:none}
+.opcion:has(input:checked){border-color:var(--red);background:#FDF0F0}
+.opcion:has(input:focus-visible){outline:3px solid var(--green-soft)}
+.extra{color:var(--red);font-weight:700;white-space:nowrap}
+.aviso{padding:10px 14px;border-radius:12px;background:var(--gold-soft);margin:12px 0;font-size:.95rem}
+.aviso.ok{background:var(--green-soft)} .aviso.err{background:#FBE0E0}
+.hidden{display:none}
+button.enviar{width:100%;padding:14px;font:inherit;font-weight:700;font-size:1.05rem;color:#fff;background:var(--green);border:0;border-radius:12px;cursor:pointer}
+button.enviar:hover{background:#17402F}
+button.enviar:focus-visible{outline:3px solid var(--gold)}
+button.enviar:disabled{opacity:.6;cursor:wait}
+.resumen h3{font-size:1rem;margin:16px 0 8px;color:var(--ink)}
+.barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:8px;font-size:.95rem}
+.barra .pista{grid-column:1/-1;height:8px;background:var(--snow);border-radius:99px;overflow:hidden}
+.barra .relleno{height:100%;background:var(--green);border-radius:99px;transition:width .4s}
+.barra .num{font-weight:700;color:var(--green)}
+.voto{border-top:1px solid var(--line);padding:12px 0}
+.voto:first-child{border-top:0}
+.voto .quien{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.voto ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:.93rem}
+.etiqueta{font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--gold-soft);color:#7A5C14}
+.total{color:var(--muted);font-size:.95rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
+</style>
+</head>
+<body>
+<div id="nieve" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="rest">Restaurante San Blas</div>
+    <h1>Menú Carpa Navidades 2026</h1>
+    <p>Bebida incluida: vino, casera, agua, refrescos y cerveza</p>
+    <p>Postre de Navidad, café y chupito</p>
+    <span class="precio">53,00 €</span>
+  </header>
+
+  <form id="form" class="card" novalidate>
+    <h2>Tu elección</h2>
+    <label class="campo" for="nombre">Tu nombre</label>
+    <input id="nombre" type="text" maxlength="40" autocomplete="given-name" placeholder="Escribe tu nombre" required>
+    <div id="aviso-nombre" class="aviso hidden"></div>
+    <div id="opciones"></div>
+    <div id="mensaje" class="aviso hidden" role="status"></div>
+    <button id="btn" class="enviar" type="submit">Enviar mi voto</button>
+  </form>
+
+  <section class="card resumen" aria-labelledby="t-resumen">
+    <h2 id="t-resumen">Resumen de votaciones</h2>
+    <p id="total" class="total">Cargando…</p>
+    <div id="totales"></div>
+    <h3>Votos individuales</h3>
+    <div id="individuales"></div>
+  </section>
+  <footer>Feliz Navidad 🎄</footer>
+</main>
+
+<script>
+/* ====== 1) PEGA AQUÍ TUS DATOS DE SUPABASE (Settings > API) ====== */
+const SUPABASE_URL = "https://ijwitnszgvxtofieerah.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlqd2l0bnN6Z3Z4dG9maWVlcmFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTgwOTEsImV4cCI6MjExMjA3NDA5MX0.8fo6TAb5lSLbfw0mx2T2TMNf2ZVOPql1yJiuatyWcv4";
+/* ================================================================ */
+
+const MENU = [
+  {id:"e1", titulo:"Primer entrante", opciones:[
+    {id:"e1a", t:"Jamón, queso y lomo con pan tumaca"},
+    {id:"e1b", t:"Paté de oca con mermelada de frutas"}]},
+  {id:"e2", titulo:"Segundo entrante", opciones:[
+    {id:"e2a", t:"Ensalada de queso de cabra con vinagreta de miel mostaza"},
+    {id:"e2b", t:"Ensaladilla rusa casera de pulpo y langostinos"}]},
+  {id:"e3", titulo:"Tercer entrante", opciones:[
+    {id:"e3a", t:"Gambones al horno (3 uds. por persona)"},
+    {id:"e3b", t:"Croquetas cremosas de jamón ibérico (2 uds. por persona)"},
+    {id:"e3c", t:"Revuelto de la casa (setas, trigueros, jamón, gambas y huevo)"}]},
+  {id:"segundo", titulo:"Segundo plato", opciones:[
+    {id:"sa", t:"Entrecot de ternera a la plancha (300-350 gr)"},
+    {id:"sb", t:"Carrillada de cerdo ibérica en su jugo"},
+    {id:"sc", t:"Bacalao dorado gratinado al horno"},
+    {id:"sd", t:"Solomillo de ternera nacional", extra:"+8 €"},
+    {id:"se", t:"Paletilla de cordero lechal", extra:"+8 €"}]}
+];
+const TEXTO = {}; MENU.forEach(c => c.opciones.forEach(o => TEXTO[o.id] = o.t + (o.extra ? " (" + o.extra + ")" : "")));
+
+const $ = id => document.getElementById(id);
+const configurado = !SUPABASE_URL.includes("TU-PROYECTO");
+const db = configurado ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let votoActual = null; // voto existente del nombre escrito
+
+function normaliza(n){ return n.trim().replace(/\s+/g," ").toLowerCase(); }
+function mostrar(el, texto, tipo){ el.textContent = texto; el.className = "aviso " + (tipo||""); }
+function ocultar(el){ el.className = "aviso hidden"; }
+
+/* ---- Formulario ---- */
+function pintaFormulario(){
+  $("opciones").innerHTML = "";
+  MENU.forEach(c => {
+    const fs = document.createElement("fieldset");
+    const lg = document.createElement("legend");
+    lg.style.cssText = "font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:#1F4D3A;margin:18px 0 8px;padding:0";
+    lg.textContent = c.titulo;
+    fs.appendChild(lg);
+    c.opciones.forEach(o => {
+      const l = document.createElement("label"); l.className = "opcion";
+      const i = document.createElement("input"); i.type = "radio"; i.name = c.id; i.value = o.id;
+      const s = document.createElement("span"); s.textContent = o.t;
+      l.append(i, s);
+      if (o.extra){ const e = document.createElement("span"); e.className = "extra"; e.textContent = o.extra; l.appendChild(e); }
+      fs.appendChild(l);
+    });
+    $("opciones").appendChild(fs);
+  });
+}
+function leeSeleccion(){
+  const s = {};
+  for (const c of MENU){ const x = document.querySelector(`input[name="${c.id}"]:checked`); s[c.id] = x ? x.value : null; }
+  return s;
+}
+function marcaSeleccion(v){
+  MENU.forEach(c => { const x = document.querySelector(`input[name="${c.id}"][value="${v[c.id === "segundo" ? "segundo" : c.id]}"]`); if (x) x.checked = true; });
+}
+
+/* ---- Detectar si el nombre ya votó ---- */
+let timer;
+$("nombre").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(buscaVoto, 400); });
+async function buscaVoto(){
+  votoActual = null;
+  const key = normaliza($("nombre").value);
+  ocultar($("aviso-nombre")); $("btn").textContent = "Enviar mi voto";
+  if (!key || !db) return;
+  const { data } = await db.from("votos").select("*").eq("nombre_key", key).maybeSingle();
+  if (data){
+    votoActual = data; marcaSeleccion(data);
+    mostrar($("aviso-nombre"), "Ya votaste. Puedes cambiar tu elección y quedará marcada como modificada.");
+    $("btn").textContent = "Modificar mi voto";
+  }
+}
+
+/* ---- Enviar ---- */
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const msg = $("mensaje"); ocultar(msg);
+  if (!db) return mostrar(msg, "Falta configurar Supabase en index.html (ver README).", "err");
+  const nombre = $("nombre").value.trim().replace(/\s+/g," ");
+  if (!nombre) return mostrar(msg, "Escribe tu nombre.", "err");
+  const s = leeSeleccion();
+  const falta = MENU.find(c => !s[c.id]);
+  if (falta) return mostrar(msg, "Falta elegir: " + falta.titulo.toLowerCase() + ".", "err");
+
+  $("btn").disabled = true;
+  const fila = { e1:s.e1, e2:s.e2, e3:s.e3, segundo:s.segundo };
+  const key = normaliza(nombre);
+  const { data: previo, error: e0 } = await db.from("votos").select("*").eq("nombre_key", key).maybeSingle();
+  if (e0){ $("btn").disabled = false; return mostrar(msg, "No se pudo conectar. Inténtalo de nuevo.", "err"); }
+
+  let error, texto;
+  if (previo){
+    if (["e1","e2","e3","segundo"].every(k => previo[k] === fila[k])){
+      $("btn").disabled = false; return mostrar(msg, "Tu elección es la misma que ya tenías.", "");
+    }
+    ({ error } = await db.from("votos").update(fila).eq("nombre_key", key));
+    texto = "Voto modificado. ¡Gracias, " + nombre + "!";
+  } else {
+    ({ error } = await db.from("votos").insert({ ...fila, nombre, nombre_key:key }));
+    texto = "¡Voto enviado! Gracias, " + nombre + ".";
+  }
+  $("btn").disabled = false;
+  if (error) return mostrar(msg, "No se pudo guardar. Inténtalo de nuevo.", "err");
+  mostrar(msg, texto, "ok"); buscaVoto(); cargaResumen();
+});
+
+/* ---- Resumen ---- */
+async function cargaResumen(){
+  if (!db){ $("total").textContent = "Configura Supabase para ver los votos."; return; }
+  const { data, error } = await db.from("votos").select("*").order("created_at");
+  if (error){ $("total").textContent = "No se pudieron cargar los votos."; return; }
+  const n = data.length, mod = data.filter(v => v.modificado).length;
+  $("total").textContent = n === 0 ? "Todavía no ha votado nadie." :
+    `${n} ${n===1?"voto":"votos"}` + (mod ? ` · ${mod} modificado${mod===1?"":"s"}` : "");
+
+  const cont = $("totales"); cont.innerHTML = "";
+  MENU.forEach(c => {
+    const h = document.createElement("h3"); h.textContent = c.titulo; cont.appendChild(h);
+    c.opciones.forEach(o => {
+      const cuenta = data.filter(v => v[c.id] === o.id).length;
+      const b = document.createElement("div"); b.className = "barra";
+      const a = document.createElement("span"); a.textContent = o.t;
+      const m = document.createElement("span"); m.className = "num"; m.textContent = cuenta;
+      const p = document.createElement("div"); p.className = "pista";
+      const r = document.createElement("div"); r.className = "relleno"; r.style.width = n ? (cuenta/n*100)+"%" : "0";
+      p.appendChild(r); b.append(a, m, p); cont.appendChild(b);
+    });
+  });
+
+  const ind = $("individuales"); ind.innerHTML = "";
+  data.forEach(v => {
+    const d = document.createElement("div"); d.className = "voto";
+    const q = document.createElement("div"); q.className = "quien";
+    const nm = document.createElement("span"); nm.textContent = v.nombre; q.appendChild(nm);
+    if (v.modificado){ const e = document.createElement("span"); e.className = "etiqueta"; e.textContent = "Voto modificado"; q.appendChild(e); }
+    const ul = document.createElement("ul");
+    ["e1","e2","e3","segundo"].forEach(k => { const li = document.createElement("li"); li.textContent = TEXTO[v[k]] || v[k]; ul.appendChild(li); });
+    d.append(q, ul); ind.appendChild(d);
+  });
+}
+
+/* ---- Nieve suave ---- */
+(function(){
+  const c = $("nieve");
+  for (let i = 0; i < 22; i++){
+    const s = document.createElement("span"); s.className = "copo"; s.textContent = "❄";
+    s.style.left = Math.random()*100 + "vw";
+    s.style.fontSize = (10 + Math.random()*14) + "px";
+    s.style.animationDuration = (10 + Math.random()*14) + "s";
+    s.style.animationDelay = (-Math.random()*20) + "s";
+    c.appendChild(s);
+  }
+})();
+
+pintaFormulario();
+cargaResumen();
+setInterval(cargaResumen, 30000);
+</script>
+</body>
+</html>
